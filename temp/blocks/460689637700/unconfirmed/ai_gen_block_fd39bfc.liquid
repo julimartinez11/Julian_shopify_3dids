@@ -1,6 +1,702 @@
+{% doc %}
+  @prompt
+    un menu para enseñar las diferentes secciones de la página en el cual cuando cliques te lleve a esa página, pero que cuando pases el raton por encima te salga un desplegable
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-dropdown-menu-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+    background-color: {{ block.settings.background_color }};
+    padding: {{ block.settings.padding }}px 0;
+  }
+
+  .ai-dropdown-menu__container-{{ ai_gen_id }} {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .ai-dropdown-menu__list-{{ ai_gen_id }} {
+    display: flex;
+    justify-content: {{ block.settings.alignment }};
+    gap: {{ block.settings.item_spacing }}px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex-wrap: wrap;
+  }
+
+  .ai-dropdown-menu__item-{{ ai_gen_id }} {
+    position: relative;
+  }
+
+  .ai-dropdown-menu__link-{{ ai_gen_id }} {
+    display: block;
+    padding: {{ block.settings.link_padding }}px {{ block.settings.link_padding | times: 1.5 }}px;
+    color: {{ block.settings.text_color }};
+    text-decoration: none;
+    font-size: {{ block.settings.font_size }}px;
+    font-weight: {{ block.settings.font_weight }};
+    transition: color 0.3s ease;
+    cursor: pointer;
+  }
+
+  .ai-dropdown-menu__link-{{ ai_gen_id }}:hover {
+    color: {{ block.settings.text_hover_color }};
+  }
+
+  .ai-dropdown-menu__dropdown-{{ ai_gen_id }} {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background-color: {{ block.settings.dropdown_background_color }};
+    min-width: {{ block.settings.dropdown_width }}px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    border-radius: {{ block.settings.dropdown_border_radius }}px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
+    z-index: 1000;
+    padding: {{ block.settings.dropdown_padding }}px 0;
+  }
+
+  .ai-dropdown-menu__item-{{ ai_gen_id }}:hover .ai-dropdown-menu__dropdown-{{ ai_gen_id }} {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .ai-dropdown-menu__dropdown-list-{{ ai_gen_id }} {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ai-dropdown-menu__dropdown-item-{{ ai_gen_id }} {
+    margin: 0;
+  }
+
+  .ai-dropdown-menu__dropdown-link-{{ ai_gen_id }} {
+    display: block;
+    padding: {{ block.settings.dropdown_item_padding }}px {{ block.settings.dropdown_padding }}px;
+    color: {{ block.settings.dropdown_text_color }};
+    text-decoration: none;
+    font-size: {{ block.settings.dropdown_font_size }}px;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  .ai-dropdown-menu__dropdown-link-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.dropdown_hover_background }};
+    color: {{ block.settings.dropdown_hover_text_color }};
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-dropdown-menu__list-{{ ai_gen_id }} {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .ai-dropdown-menu__dropdown-{{ ai_gen_id }} {
+      position: static;
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      box-shadow: none;
+      background-color: {{ block.settings.dropdown_background_color }};
+      border-radius: 0;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+      padding: 0;
+    }
+
+    .ai-dropdown-menu__item-{{ ai_gen_id }}.active .ai-dropdown-menu__dropdown-{{ ai_gen_id }} {
+      max-height: 500px;
+      padding: {{ block.settings.dropdown_padding }}px 0;
+    }
+
+    .ai-dropdown-menu__link-{{ ai_gen_id }} {
+      border-bottom: 1px solid {{ block.settings.text_color }}33;
+    }
+  }
+{% endstyle %}
+
+<dropdown-menu-{{ ai_gen_id }} class="ai-dropdown-menu-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-dropdown-menu__container-{{ ai_gen_id }}">
+    <ul class="ai-dropdown-menu__list-{{ ai_gen_id }}">
+      {% for i in (1..5) %}
+        {% liquid
+          assign menu_enabled_key = 'menu_' | append: i | append: '_enabled'
+          assign menu_title_key = 'menu_' | append: i | append: '_title'
+          assign menu_link_key = 'menu_' | append: i | append: '_link'
+          assign submenu_1_title_key = 'menu_' | append: i | append: '_submenu_1_title'
+          assign submenu_1_link_key = 'menu_' | append: i | append: '_submenu_1_link'
+          assign submenu_2_title_key = 'menu_' | append: i | append: '_submenu_2_title'
+          assign submenu_2_link_key = 'menu_' | append: i | append: '_submenu_2_link'
+          assign submenu_3_title_key = 'menu_' | append: i | append: '_submenu_3_title'
+          assign submenu_3_link_key = 'menu_' | append: i | append: '_submenu_3_link'
+
+          assign menu_enabled = block.settings[menu_enabled_key]
+          assign menu_title = block.settings[menu_title_key]
+          assign menu_link = block.settings[menu_link_key]
+          assign submenu_1_title = block.settings[submenu_1_title_key]
+          assign submenu_1_link = block.settings[submenu_1_link_key]
+          assign submenu_2_title = block.settings[submenu_2_title_key]
+          assign submenu_2_link = block.settings[submenu_2_link_key]
+          assign submenu_3_title = block.settings[submenu_3_title_key]
+          assign submenu_3_link = block.settings[submenu_3_link_key]
+
+          assign has_submenu = false
+          if submenu_1_title != blank or submenu_2_title != blank or submenu_3_title != blank
+            assign has_submenu = true
+          endif
+        %}
+
+        {% if menu_enabled %}
+          <li class="ai-dropdown-menu__item-{{ ai_gen_id }}" data-menu-item="{{ i }}">
+            {% if menu_link != blank %}
+              <a href="{{ menu_link }}" class="ai-dropdown-menu__link-{{ ai_gen_id }}">
+                {{ menu_title }}
+              </a>
+            {% else %}
+              <span class="ai-dropdown-menu__link-{{ ai_gen_id }}">
+                {{ menu_title }}
+              </span>
+            {% endif %}
+
+            {% if has_submenu %}
+              <div class="ai-dropdown-menu__dropdown-{{ ai_gen_id }}">
+                <ul class="ai-dropdown-menu__dropdown-list-{{ ai_gen_id }}">
+                  {% if submenu_1_title != blank %}
+                    <li class="ai-dropdown-menu__dropdown-item-{{ ai_gen_id }}">
+                      <a href="{{ submenu_1_link }}" class="ai-dropdown-menu__dropdown-link-{{ ai_gen_id }}">
+                        {{ submenu_1_title }}
+                      </a>
+                    </li>
+                  {% endif %}
+                  {% if submenu_2_title != blank %}
+                    <li class="ai-dropdown-menu__dropdown-item-{{ ai_gen_id }}">
+                      <a href="{{ submenu_2_link }}" class="ai-dropdown-menu__dropdown-link-{{ ai_gen_id }}">
+                        {{ submenu_2_title }}
+                      </a>
+                    </li>
+                  {% endif %}
+                  {% if submenu_3_title != blank %}
+                    <li class="ai-dropdown-menu__dropdown-item-{{ ai_gen_id }}">
+                      <a href="{{ submenu_3_link }}" class="ai-dropdown-menu__dropdown-link-{{ ai_gen_id }}">
+                        {{ submenu_3_title }}
+                      </a>
+                    </li>
+                  {% endif %}
+                </ul>
+              </div>
+            {% endif %}
+          </li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  </div>
+</dropdown-menu-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class DropdownMenu{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+        this.setupMobileMenu();
+      }
+
+      setupMobileMenu() {
+        if (window.innerWidth <= 749) {
+          const menuItems = this.querySelectorAll('.ai-dropdown-menu__item-{{ ai_gen_id }}');
+          
+          menuItems.forEach((item) => {
+            const link = item.querySelector('.ai-dropdown-menu__link-{{ ai_gen_id }}');
+            const dropdown = item.querySelector('.ai-dropdown-menu__dropdown-{{ ai_gen_id }}');
+            
+            if (dropdown) {
+              link.addEventListener('click', (e) => {
+                e.preventDefault();
+                item.classList.toggle('active');
+              });
+            }
+          });
+        }
+
+        window.addEventListener('resize', () => {
+          if (window.innerWidth > 749) {
+            const menuItems = this.querySelectorAll('.ai-dropdown-menu__item-{{ ai_gen_id }}');
+            menuItems.forEach((item) => {
+              item.classList.remove('active');
+            });
+          }
+        });
+      }
+    }
+
+    customElements.define('dropdown-menu-{{ ai_gen_id }}', DropdownMenu{{ ai_gen_id }});
+  })();
+</script>
+
 {% schema %}
- {
-   "name": "AI_Block",
-   "tag": "shopify-ai-generated-block"
- }
+{
+  "name": "Menú desplegable",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Estilo general"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Color de fondo",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "min": 0,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "label": "Espaciado vertical",
+      "default": 20
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Alineación",
+      "options": [
+        {
+          "value": "flex-start",
+          "label": "Izquierda"
+        },
+        {
+          "value": "center",
+          "label": "Centro"
+        },
+        {
+          "value": "flex-end",
+          "label": "Derecha"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "item_spacing",
+      "min": 0,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "label": "Espaciado entre elementos",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Enlaces principales"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Color de texto",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "text_hover_color",
+      "label": "Color de texto al pasar el ratón",
+      "default": "#666666"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Tamaño de fuente",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "font_weight",
+      "label": "Peso de fuente",
+      "options": [
+        {
+          "value": "400",
+          "label": "Normal"
+        },
+        {
+          "value": "500",
+          "label": "Medio"
+        },
+        {
+          "value": "600",
+          "label": "Semi-negrita"
+        },
+        {
+          "value": "700",
+          "label": "Negrita"
+        }
+      ],
+      "default": "500"
+    },
+    {
+      "type": "range",
+      "id": "link_padding",
+      "min": 5,
+      "max": 30,
+      "step": 5,
+      "unit": "px",
+      "label": "Espaciado interno",
+      "default": 10
+    },
+    {
+      "type": "header",
+      "content": "Menú desplegable"
+    },
+    {
+      "type": "color",
+      "id": "dropdown_background_color",
+      "label": "Color de fondo",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "dropdown_text_color",
+      "label": "Color de texto",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "dropdown_hover_background",
+      "label": "Color de fondo al pasar el ratón",
+      "default": "#f5f5f5"
+    },
+    {
+      "type": "color",
+      "id": "dropdown_hover_text_color",
+      "label": "Color de texto al pasar el ratón",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "dropdown_width",
+      "min": 150,
+      "max": 400,
+      "step": 10,
+      "unit": "px",
+      "label": "Ancho",
+      "default": 200
+    },
+    {
+      "type": "range",
+      "id": "dropdown_border_radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Radio de borde",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "dropdown_padding",
+      "min": 5,
+      "max": 30,
+      "step": 5,
+      "unit": "px",
+      "label": "Espaciado interno",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "dropdown_font_size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Tamaño de fuente",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "dropdown_item_padding",
+      "min": 5,
+      "max": 20,
+      "step": 5,
+      "unit": "px",
+      "label": "Espaciado de elementos",
+      "default": 10
+    },
+    {
+      "type": "header",
+      "content": "Menú 1"
+    },
+    {
+      "type": "checkbox",
+      "id": "menu_1_enabled",
+      "label": "Activar menú 1",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "menu_1_title",
+      "label": "Título",
+      "default": "Inicio"
+    },
+    {
+      "type": "url",
+      "id": "menu_1_link",
+      "label": "Enlace"
+    },
+    {
+      "type": "text",
+      "id": "menu_1_submenu_1_title",
+      "label": "Submenú 1 - Título"
+    },
+    {
+      "type": "url",
+      "id": "menu_1_submenu_1_link",
+      "label": "Submenú 1 - Enlace"
+    },
+    {
+      "type": "text",
+      "id": "menu_1_submenu_2_title",
+      "label": "Submenú 2 - Título"
+    },
+    {
+      "type": "url",
+      "id": "menu_1_submenu_2_link",
+      "label": "Submenú 2 - Enlace"
+    },
+    {
+      "type": "text",
+      "id": "menu_1_submenu_3_title",
+      "label": "Submenú 3 - Título"
+    },
+    {
+      "type": "url",
+      "id": "menu_1_submenu_3_link",
+      "label": "Submenú 3 - Enlace"
+    },
+    {
+      "type": "header",
+      "content": "Menú 2"
+    },
+    {
+      "type": "checkbox",
+      "id": "menu_2_enabled",
+      "label": "Activar menú 2",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "menu_2_title",
+      "label": "Título",
+      "default": "Productos"
+    },
+    {
+      "type": "url",
+      "id": "menu_2_link",
+      "label": "Enlace"
+    },
+    {
+      "type": "text",
+      "id": "menu_2_submenu_1_title",
+      "label": "Submenú 1 - Título"
+    },
+    {
+      "type": "url",
+      "id": "menu_2_submenu_1_link",
+      "label": "Submenú 1 - Enlace"
+    },
+    {
+      "type": "text",
+      "id": "menu_2_submenu_2_title",
+      "label": "Submenú 2 - Título"
+    },
+    {
+      "type": "url",
+      "id": "menu_2_submenu_2_link",
+      "label": "Submenú 2 - Enlace"
+    },
+    {
+      "type": "text",
+      "id": "menu_2_submenu_3_title",
+      "label": "Submenú 3 - Título"
+    },
+    {
+      "type": "url",
+      "id": "menu_2_submenu_3_link",
+      "label": "Submenú 3 - Enlace"
+    },
+    {
+      "type": "header",
+      "content": "Menú 3"
+    },
+    {
+      "type": "checkbox",
+      "id": "menu_3_enabled",
+      "label": "Activar menú 3",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "menu_3_title",
+      "label": "Título",
+      "default": "Servicios"
+    },
+    {
+      "type": "url",
+      "id": "menu_3_link",
+      "label": "Enlace"
+    },
+    {
+      "type": "text",
+      "id": "menu_3_submenu_1_title",
+      "label": "Submenú 1 - Título"
+    },
+    {
+      "type": "url",
+      "id": "menu_3_submenu_1_link",
+      "label": "Submenú 1 - Enlace"
+    },
+    {
+      "type": "text",
+      "id": "menu_3_submenu_2_title",
+      "label": "Submenú 2 - Título"
+    },
+    {
+      "type": "url",
+      "id": "menu_3_submenu_2_link",
+      "label": "Submenú 2 - Enlace"
+    },
+    {
+      "type": "text",
+      "id": "menu_3_submenu_3_title",
+      "label": "Submenú 3 - Título"
+    },
+    {
+      "type": "url",
+      "id": "menu_3_submenu_3_link",
+      "label": "Submenú 3 - Enlace"
+    },
+    {
+      "type": "header",
+      "content": "Menú 4"
+    },
+    {
+      "type": "checkbox",
+      "id": "menu_4_enabled",
+      "label": "Activar menú 4",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "menu_4_title",
+      "label": "Título",
+      "default": "Acerca de"
+    },
+    {
+      "type": "url",
+      "id": "menu_4_link",
+      "label": "Enlace"
+    },
+    {
+      "type": "text",
+      "id": "menu_4_submenu_1_title",
+      "label": "Submenú 1 - Título"
+    },
+    {
+      "type": "url",
+      "id": "menu_4_submenu_1_link",
+      "label": "Submenú 1 - Enlace"
+    },
+    {
+      "type": "text",
+      "id": "menu_4_submenu_2_title",
+      "label": "Submenú 2 - Título"
+    },
+    {
+      "type": "url",
+      "id": "menu_4_submenu_2_link",
+      "label": "Submenú 2 - Enlace"
+    },
+    {
+      "type": "text",
+      "id": "menu_4_submenu_3_title",
+      "label": "Submenú 3 - Título"
+    },
+    {
+      "type": "url",
+      "id": "menu_4_submenu_3_link",
+      "label": "Submenú 3 - Enlace"
+    },
+    {
+      "type": "header",
+      "content": "Menú 5"
+    },
+    {
+      "type": "checkbox",
+      "id": "menu_5_enabled",
+      "label": "Activar menú 5",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "menu_5_title",
+      "label": "Título",
+      "default": "Contacto"
+    },
+    {
+      "type": "url",
+      "id": "menu_5_link",
+      "label": "Enlace"
+    },
+    {
+      "type": "text",
+      "id": "menu_5_submenu_1_title",
+      "label": "Submenú 1 - Título"
+    },
+    {
+      "type": "url",
+      "id": "menu_5_submenu_1_link",
+      "label": "Submenú 1 - Enlace"
+    },
+    {
+      "type": "text",
+      "id": "menu_5_submenu_2_title",
+      "label": "Submenú 2 - Título"
+    },
+    {
+      "type": "url",
+      "id": "menu_5_submenu_2_link",
+      "label": "Submenú 2 - Enlace"
+    },
+    {
+      "type": "text",
+      "id": "menu_5_submenu_3_title",
+      "label": "Submenú 3 - Título"
+    },
+    {
+      "type": "url",
+      "id": "menu_5_submenu_3_link",
+      "label": "Submenú 3 - Enlace"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Menú desplegable"
+    }
+  ]
+}
 {% endschema %}
